@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selsabil Delivery — كتالوج التوزيع الغذائي بالجملة</title>
+
+  <!-- Arabic Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React & ReactDOM (UMD) + Babel Standalone for Single-File Browser Execution -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- SheetJS (XLSX) for Real Excel .xlsx & .csv Import/Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --brand-green: #159947;
+      --brand-green-dark: #0f7636;
+      --brand-yellow: #facc15;
+      --brand-yellow-dark: #eab308;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #159947;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Supabase JS v2 SDK & Client Initialization -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // بيانات الاتصال بمشروع Supabase الخاص بـ Selsabil Delivery
+    const SUPABASE_URL = "https://arykrjuecjgkwzvujhpy.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFyeWtyanVlY2pna3d6dnVqaHB5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzA2NjIsImV4cCI6MjExMjUwNjY2Mn0.X6N1OsqO5AMQv9ACvPml1DZzBfvCiwX4AqZW2OD0AT8";
+
+    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      },
+      realtime: {
+        // تعطيل WebSocket لتجنب خطأ الاتصال داخل بيئة Canvas
+        params: {
+          eventsPerSecond: 0
+        }
+      }
+    });
+
+    window.__SUPABASE_CLIENT__ = supabaseClient;
+    window.dispatchEvent(new Event("supabase-kit-ready"));
+  </script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback } = React;
+
+    // =========================================================================
+    // 1. BRAND LOGO SVG (MATCHING SELSABIL DELIVERY GREEN & GOLDEN YELLOW)
+    // =========================================================================
+    function SelsabilLogoSVG({ className = "h-12 w-auto" }) {
+      return (
+        <svg viewBox="0 0 360 115" className={className} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Selsabil Delivery">
+          <text
+            x="8"
+            y="62"
+            fontFamily="'Cairo', sans-serif"
+            fontSize="58"
+            fontWeight="900"
+            fill="#159947"
+            letterSpacing="-1"
+          >
+            Selsabil
+          </text>
+          <path
+            d="M276 23 C283 8, 299 4, 309 6 C306 18, 296 29, 276 23 Z"
+            fill="#facc15"
+          />
+          <path
+            d="M10 74 L198 74 L191 102 L4 102 Z"
+            fill="#facc15"
+          />
+          <text
+            x="204"
+            y="99"
+            fontFamily="'Cairo', sans-serif"
+            fontSize="33"
+            fontWeight="900"
+            fontStyle="italic"
+            fill="#eab308"
+          >
+            Delivery
+          </text>
+          <text
+            x="10"
+            y="113"
+            fontFamily="'Cairo', sans-serif"
+            fontSize="11.5"
+            fontWeight="700"
+            fill="#159947"
+          >
+            distribution agroalimentaire en gros
+          </text>
+        </svg>
+      );
+    }
+
+    // Icon wrapper using Lucide createElement or clean fallback SVG
+    function Icon({ name, className = "w-5 h-5" }) {
+      const containerRef = React.useRef(null);
+
+      React.useLayoutEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+        el.innerHTML = '';
+
+        try {
+          if (window.lucide && typeof window.lucide.createElement === 'function' && window.lucide.icons && window.lucide.icons[name]) {
+            const svgNode = window.lucide.createElement(window.lucide.icons[name]);
+            if (svgNode) {
+              const existingClass = svgNode.getAttribute('class') || '';
+              svgNode.setAttribute('class', `${existingClass} ${className}`.trim());
+              el.appendChild(svgNode);
+              return;
+            }
+          }
+        } catch (e) {
+          // Fallback below if Lucide node creation fails
+        }
+
+        const fallbackSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        fallbackSvg.setAttribute('viewBox', '0 0 24 24');
+        fallbackSvg.setAttribute('fill', 'none');
+        fallbackSvg.setAttribute('stroke', 'currentColor');
+        fallbackSvg.setAttribute('stroke-width', '2');
+        fallbackSvg.setAttribute('class', className);
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '12');
+        circle.setAttribute('r', '9');
+        fallbackSvg.appendChild(circle);
+        el.appendChild(fallbackSvg);
+      }, [name, className]);
+
+      return <span ref={containerRef} className="inline-flex items-center justify-center shrink-0" />;
+    }
+
+    // =========================================================================
+    // 2. DATABASE & SECURITY UTILITIES (SHA-256, IMAGE COMPRESSOR, PLACEHOLDERS)
+    // =========================================================================
+
+    // SHA-256 Password Hashing
+    async function hashPassword(password) {
+      const msgUint8 = new TextEncoder().encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    // Image compression to fit cleanly in database
+    function compressImageFile(file, maxWidth = 520, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
+      });
+    }
+
+    // Placeholder SVG themed with Selsabil Green & Golden Yellow
+    const getPlaceholderSVG = (text = 'Selsabil', bg = '#f0fdf4', color = '#159947') => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <rect width="400" height="300" fill="${bg}"/>
+        <rect x="140" y="232" width="120" height="8" rx="4" fill="#facc15"/>
+        <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="Cairo, sans-serif" font-size="22" font-weight="800" fill="${color}">${text}</text>
+      </svg>`;
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    };
+
+    const INITIAL_SETTINGS = {
+      id: 'main',
+      website_name: 'Selsabil Delivery — توزيع المواد الغذائية بالجملة',
+      logo_url: '',
+      phone: '+213 550 88 99 10',
+      whatsapp: '213550889910',
+      email: 'contact@selsabil-delivery.dz',
+      footer_text: 'Selsabil Delivery — التوزيع الغذائي والسلع الاستهلاكية بالجملة بأعلى معايير الجودة والسرعة للمحلات والأسواق.',
+      primary_color: '#159947',
+      accent_color: '#facc15',
+      favicon_url: ''
+    };
+
+    const SEED_CATEGORIES = [
+      { name: 'المواد الغذائية', image_url: getPlaceholderSVG('المواد الغذائية', '#f0fdf4', '#159947'), is_published: true },
+      { name: 'الزيوت والسمن', image_url: getPlaceholderSVG('الزيوت والسمن', '#fefce8', '#ca8a04'), is_published: true },
+      { name: 'المشروبات والعصائر', image_url: getPlaceholderSVG('المشروبات والعصائر', '#ecfdf5', '#047857'), is_published: true },
+      { name: 'الحلويات والبسكويت', image_url: getPlaceholderSVG('الحلويات والبسكويت', '#fef9c3', '#a16207'), is_published: true },
+      { name: 'المعلبات', image_url: getPlaceholderSVG('المعلبات', '#f0fdf4', '#166534'), is_published: true },
+      { name: 'مواد التنظيف', image_url: getPlaceholderSVG('مواد التنظيف', '#f8fafc', '#0f766e'), is_published: true },
+    ];
+
+    const SEED_BRANDS = [
+      { name: 'Selsabil Select', image_url: getPlaceholderSVG('Selsabil Select', '#f0fdf4', '#159947'), is_published: true },
+      { name: 'Golden Harvest', image_url: getPlaceholderSVG('Golden Harvest', '#fefce8', '#ca8a04'), is_published: true },
+      { name: 'Oasis Fresh', image_url: getPlaceholderSVG('Oasis Fresh', '#ecfdf5', '#059669'), is_published: true },
+      { name: 'PureClean Pro', image_url: getPlaceholderSVG('PureClean Pro', '#f0fdf4', '#15803d'), is_published: true },
+    ];
+
+    // =========================================================================
+    // 3. MAIN APPLICATION COMPONENT (CONNECTED TO SUPABASE)
+    // =========================================================================
+    function App() {
+      const [supabase, setSupabase] = useState(null);
+      const [isLoadingData, setIsLoadingData] = useState(true);
+      const [dbError, setDbError] = useState('');
+
+      // Admin Session State
+      const [adminSession, setAdminSession] = useState(() => {
+        try {
+          const saved = sessionStorage.getItem('selsabil_admin_session');
+          return saved ? JSON.parse(saved) : null;
+        } catch {
+          return null;
+        }
+      });
+
+      // Database Collections State
+      const [products, setProducts] = useState([]);
+      const [brands, setBrands] = useState([]);
+      const [categories, setCategories] = useState([]);
+      const [admins, setAdmins] = useState([]);
+      const [settings, setSettings] = useState(INITIAL_SETTINGS);
+
+      // Navigation & Filters State
+      const [currentRoute, setCurrentRoute] = useState('home');
+      const [selectedProductId, setSelectedProductId] = useState(null);
+      const [presetBrandFilter, setPresetBrandFilter] = useState('all');
+      const [presetCategoryFilter, setPresetCategoryFilter] = useState('all');
+      const [globalSearchQuery, setGlobalSearchQuery] = useState('');
+
+      // Notifications & Confirmation Dialogs
+      const [toast, setToast] = useState(null);
+      const [confirmDialog, setConfirmDialog] = useState(null);
+
+      const showToast = useCallback((message, type = 'success') => {
+        setToast({ message, type, id: Date.now() });
+        setTimeout(() => {
+          setToast(prev => (prev && prev.message === message ? null : prev));
+        }, 4500);
+      }, []);
+
+      // Initialize Supabase Client once module script loads
+      useEffect(() => {
+        const initSupa = () => {
+          if (window.__SUPABASE_CLIENT__) {
+            setSupabase(window.__SUPABASE_CLIENT__);
+          }
+        };
+        if (window.__SUPABASE_CLIENT__) {
+          initSupa();
+        } else {
+          window.addEventListener('supabase-kit-ready', initSupa, { once: true });
+        }
+      }, []);
+
+      // Fetch all data & seed if empty, plus subscribe to Realtime changes
+      const fetchAllData = useCallback(async (client, isInitial = false) => {
+        if (!client) return;
+        try {
+          const [settingsRes, adminsRes, catsRes, brandsRes, prodsRes] = await Promise.all([
+            client.from('website_settings').select('*').eq('id', 'main').maybeSingle(),
+            client.from('admin_users').select('*'),
+            client.from('categories').select('*').order('created_at', { ascending: false }),
+            client.from('brands').select('*').order('created_at', { ascending: false }),
+            client.from('products').select('*').order('created_at', { ascending: false })
+          ]);
+
+          const anyError = settingsRes.error || adminsRes.error || catsRes.error || brandsRes.error || prodsRes.error;
+          if (anyError) {
+            setDbError(
+              'تعذر الاتصال بجداول Supabase. تأكد من تنفيذ كود SQL الخاص بإنشاء الجداول داخل SQL Editor في مشروعك (arykrjuecjgkwzvujhpy).'
+            );
+            setIsLoadingData(false);
+            return;
+          }
+
+          setDbError('');
+
+          // Settings
+          if (settingsRes.data) {
+            setSettings({ ...INITIAL_SETTINGS, ...settingsRes.data });
+          } else {
+            await client.from('website_settings').upsert(INITIAL_SETTINGS);
+          }
+
+          // Admins
+          let currentAdmins = adminsRes.data || [];
+          if (currentAdmins.length === 0) {
+            const defaultHash = await hashPassword('Admin@123');
+            const { data: createdAdmin } = await client
+              .from('admin_users')
+              .insert({
+                name: 'مدير Selsabil',
+                email: 'admin@catalog.com',
+                password_hash: defaultHash,
+                role: 'super_admin'
+              })
+              .select();
+            if (createdAdmin) currentAdmins = createdAdmin;
+          }
+          setAdmins(currentAdmins);
+
+          // Categories & Brands & Products
+          let currentCats = catsRes.data || [];
+          let currentBrands = brandsRes.data || [];
+          let currentProds = prodsRes.data || [];
+
+          if (isInitial && currentCats.length === 0 && currentBrands.length === 0 && currentProds.length === 0) {
+            const { data: insertedCats } = await client.from('categories').insert(SEED_CATEGORIES).select();
+            const { data: insertedBrands } = await client.from('brands').insert(SEED_BRANDS).select();
+
+            currentCats = insertedCats || [];
+            currentBrands = insertedBrands || [];
+
+            if (currentCats.length > 0 && currentBrands.length > 0) {
+              const sampleProducts = [
+                {
+                  name: 'زيت دوار الشمس الذهبي 5 لتر',
+                  image_url: getPlaceholderSVG('زيت دوار الشمس 5 لتر', '#fefce8', '#ca8a04'),
+                  carton_quantity: 4,
+                  price: 3850,
+                  brand_id: currentBrands[1]?.id || currentBrands[0].id,
+                  category_id: currentCats[1]?.id || currentCats[0].id,
+                  is_available: true,
+                  is_price_visible: true,
+                  is_published: true
+                },
+                {
+                  name: 'أرز بسمتي ممتاز كرتون 12×1 كغ',
+                  image_url: getPlaceholderSVG('أرز بسمتي 12×1 كغ', '#f0fdf4', '#159947'),
+                  carton_quantity: 12,
+                  price: 3100,
+                  brand_id: currentBrands[0].id,
+                  category_id: currentCats[0].id,
+                  is_available: true,
+                  is_price_visible: true,
+                  is_published: true
+                },
+                {
+                  name: 'عصير طبيعي متعدد الفواكه 12×1 لتر',
+                  image_url: getPlaceholderSVG('عصير طبيعي 12×1 لتر', '#ecfdf5', '#059669'),
+                  carton_quantity: 12,
+                  price: 1750,
+                  brand_id: currentBrands[2]?.id || currentBrands[0].id,
+                  category_id: currentCats[2]?.id || currentCats[0].id,
+                  is_available: true,
+                  is_price_visible: true,
+                  is_published: true
+                },
+                {
+                  name: 'بسكويت محشو بالشوكولاتة 24 علبة',
+                  image_url: getPlaceholderSVG('بسكويت شوكولاتة', '#fef9c3', '#a16207'),
+                  carton_quantity: 24,
+                  price: 2200,
+                  brand_id: currentBrands[0].id,
+                  category_id: currentCats[3]?.id || currentCats[0].id,
+                  is_available: false,
+                  is_price_visible: true,
+                  is_published: true
+                },
+                {
+                  name: 'سائل تنظيف مركز 16×750 مل',
+                  image_url: getPlaceholderSVG('سائل تنظيف مركز', '#f0fdf4', '#0f766e'),
+                  carton_quantity: 16,
+                  price: 1980,
+                  brand_id: currentBrands[3]?.id || currentBrands[0].id,
+                  category_id: currentCats[5]?.id || currentCats[0].id,
+                  is_available: true,
+                  is_price_visible: false,
+                  is_published: true
+                },
+                {
+                  name: 'طماطم مصبرة فاخرة 24×400 غ',
+                  image_url: getPlaceholderSVG('طماطم مصبرة 24×400غ', '#f0fdf4', '#15803d'),
+                  carton_quantity: 24,
+                  price: 4200,
+                  brand_id: currentBrands[1]?.id || currentBrands[0].id,
+                  category_id: currentCats[4]?.id || currentCats[0].id,
+                  is_available: true,
+                  is_price_visible: true,
+                  is_published: true
+                }
+              ];
+
+              const { data: insertedProds } = await client.from('products').insert(sampleProducts).select();
+              currentProds = insertedProds || [];
+            }
+          }
+
+          setCategories(currentCats);
+          setBrands(currentBrands);
+          setProducts(currentProds);
+          setIsLoadingData(false);
+        } catch (err) {
+          console.error('Supabase fetch error:', err);
+          setDbError('حدث خطأ أثناء الاتصال بقاعدة بيانات Supabase.');
+          setIsLoadingData(false);
+        }
+      }, []);
+
+      useEffect(() => {
+        if (!supabase) return;
+        fetchAllData(supabase, true);
+
+        // مزامنة دورية عبر REST API بدلاً من WebSocket غير المدعوم في Canvas
+        const pollTimer = setInterval(() => {
+          fetchAllData(supabase, false);
+        }, 15000);
+
+        return () => {
+          clearInterval(pollTimer);
+        };
+      }, [supabase, fetchAllData]);
+
+      // Update Document Title & Favicon dynamically
+      useEffect(() => {
+        document.title = settings.website_name || 'Selsabil Delivery';
+        if (settings.favicon_url) {
+          let link = document.querySelector("link[rel~='icon']");
+          if (!link) {
+            link = document.createElement('link');
+            link.rel = 'icon';
+            document.head.appendChild(link);
+          }
+          link.href = settings.favicon_url;
+        }
+      }, [settings]);
+
+      // Protect Admin Routes
+      const isAdminRoute = currentRoute.startsWith('admin-') && currentRoute !== 'admin-login';
+      useEffect(() => {
+        if (isAdminRoute && !adminSession) {
+          setCurrentRoute('admin-login');
+        }
+      }, [currentRoute, adminSession, isAdminRoute]);
+
+      const handleAdminLoginSuccess = (adminData) => {
+        setAdminSession(adminData);
+        sessionStorage.setItem('selsabil_admin_session', JSON.stringify(adminData));
+        setCurrentRoute('admin-dashboard');
+        showToast(`مرحباً بك، ${adminData.name}`);
+      };
+
+      const handleAdminLogout = () => {
+        setAdminSession(null);
+        sessionStorage.removeItem('selsabil_admin_session');
+        setCurrentRoute('home');
+        showToast('تم تسجيل الخروج بنجاح', 'info');
+      };
+
+      const navigateTo = (route, options = {}) => {
+        if (options.brandId !== undefined) setPresetBrandFilter(options.brandId);
+        if (options.categoryId !== undefined) setPresetCategoryFilter(options.categoryId);
+        if (options.productId !== undefined) setSelectedProductId(options.productId);
+        setCurrentRoute(route);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const brandsMap = useMemo(() => {
+        const map = {};
+        brands.forEach(b => { map[b.id] = b; });
+        return map;
+      }, [brands]);
+
+      const categoriesMap = useMemo(() => {
+        const map = {};
+        categories.forEach(c => { map[c.id] = c; });
+        return map;
+      }, [categories]);
+
+      const visibleBrands = useMemo(() => brands.filter(b => b.is_published !== false), [brands]);
+      const visibleCategories = useMemo(() => categories.filter(c => c.is_published !== false), [categories]);
+      const visibleProducts = useMemo(() => {
+        return products.filter(p => {
+          if (p.is_published === false) return false;
+          if (p.brand_id && brandsMap[p.brand_id] && brandsMap[p.brand_id].is_published === false) return false;
+          if (p.category_id && categoriesMap[p.category_id] && categoriesMap[p.category_id].is_published === false) return false;
+          return true;
+        });
+      }, [products, brandsMap, categoriesMap]);
+
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+
+      return (
+        <div
+          dir="rtl"
+          style={{ '--primary-color': primaryColor, '--accent-color': accentColor }}
+          className="min-h-screen bg-slate-50 text-slate-800"
+        >
+          {/* Database Setup Notice if tables aren't created yet */}
+          {dbError && (
+            <div className="bg-amber-50 border-b-2 border-amber-400 text-amber-950 px-4 py-3 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Icon name="AlertTriangle" className="w-5 h-5 text-amber-600 shrink-0" />
+                <span>{dbError}</span>
+              </div>
+              <button
+                onClick={() => fetchAllData(supabase, true)}
+                className="bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg text-xs font-extrabold"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          )}
+
+          {/* Toast Notification */}
+          {toast && (
+            <div className="fixed bottom-5 left-5 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl border-r-4 border-emerald-500 bg-white text-slate-800 max-w-md">
+              <Icon
+                name={toast.type === 'error' ? 'XCircle' : toast.type === 'info' ? 'Info' : 'CheckCircle'}
+                className={`w-6 h-6 ${toast.type === 'error' ? 'text-rose-600' : toast.type === 'info' ? 'text-amber-500' : 'text-emerald-600'}`}
+              />
+              <span className="font-bold text-sm">{toast.message}</span>
+              <button onClick={() => setToast(null)} className="text-slate-400 hover:text-slate-700 mr-1">
+                <Icon name="X" className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Confirmation Dialog */}
+          {confirmDialog && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+              <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+                <div className="flex items-center gap-3 text-amber-600 mb-3">
+                  <div className="p-2.5 bg-amber-50 rounded-xl">
+                    <Icon name="AlertTriangle" className="w-6 h-6 text-amber-500" />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-slate-900">{confirmDialog.title}</h3>
+                </div>
+                <p className="text-slate-600 text-sm leading-relaxed mb-6">{confirmDialog.message}</p>
+                <div className="flex items-center justify-end gap-3">
+                  <button
+                    onClick={() => setConfirmDialog(null)}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    onClick={async () => {
+                      await confirmDialog.onConfirm();
+                      setConfirmDialog(null);
+                    }}
+                    className={`px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm ${
+                      confirmDialog.danger ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    }`}
+                  >
+                    {confirmDialog.confirmText || 'تأكيد'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Route Switcher */}
+          {currentRoute === 'admin-login' ? (
+            <AdminLoginPage
+              admins={admins}
+              settings={settings}
+              onSuccess={handleAdminLoginSuccess}
+              onBackPublic={() => navigateTo('home')}
+            />
+          ) : isAdminRoute && adminSession ? (
+            <AdminLayout
+              currentRoute={currentRoute}
+              navigateTo={navigateTo}
+              adminSession={adminSession}
+              onLogout={handleAdminLogout}
+              settings={settings}
+              products={products}
+              brands={brands}
+              categories={categories}
+              brandsMap={brandsMap}
+              categoriesMap={categoriesMap}
+              showToast={showToast}
+              setConfirmDialog={setConfirmDialog}
+              supabase={supabase}
+              refreshData={() => fetchAllData(supabase, false)}
+            />
+          ) : (
+            <PublicLayout
+              currentRoute={currentRoute}
+              navigateTo={navigateTo}
+              settings={settings}
+              visibleProducts={visibleProducts}
+              visibleBrands={visibleBrands}
+              visibleCategories={visibleCategories}
+              brandsMap={brandsMap}
+              categoriesMap={categoriesMap}
+              selectedProductId={selectedProductId}
+              presetBrandFilter={presetBrandFilter}
+              setPresetBrandFilter={setPresetBrandFilter}
+              presetCategoryFilter={presetCategoryFilter}
+              setPresetCategoryFilter={setPresetCategoryFilter}
+              globalSearchQuery={globalSearchQuery}
+              setGlobalSearchQuery={setGlobalSearchQuery}
+              isLoadingData={isLoadingData}
+              adminSession={adminSession}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 4. PUBLIC WEBSITE LAYOUT & PAGES
+    // =========================================================================
+    function PublicLayout({
+      currentRoute, navigateTo, settings, visibleProducts, visibleBrands,
+      visibleCategories, brandsMap, categoriesMap, selectedProductId,
+      presetBrandFilter, setPresetBrandFilter, presetCategoryFilter,
+      setPresetCategoryFilter, globalSearchQuery, setGlobalSearchQuery,
+      isLoadingData, adminSession
+    }) {
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+
+      const navItems = [
+        { id: 'home', label: 'الرئيسية' },
+        { id: 'products', label: 'المنتجات' },
+        { id: 'brands', label: 'العلامات التجارية' },
+        { id: 'categories', label: 'الأقسام' },
+        { id: 'contact', label: 'اتصل بنا' },
+      ];
+
+      const handleHeaderSearch = (e) => {
+        e.preventDefault();
+        navigateTo('products');
+      };
+
+      return (
+        <div className="flex flex-col min-h-screen bg-white">
+          {/* Top Bar */}
+          <div style={{ backgroundColor: primaryColor }} className="text-white text-xs sm:text-sm py-2 px-4 border-b-2">
+            <div style={{ borderBottomColor: accentColor }} className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-4">
+                {settings.phone && (
+                  <a href={`tel:${settings.phone}`} className="flex items-center gap-1.5 hover:opacity-90 font-semibold">
+                    <Icon name="Phone" className="w-3.5 h-3.5 text-yellow-300" />
+                    <span dir="ltr">{settings.phone}</span>
+                  </a>
+                )}
+                {settings.email && (
+                  <a href={`mailto:${settings.email}`} className="hidden sm:flex items-center gap-1.5 hover:opacity-90">
+                    <Icon name="Mail" className="w-3.5 h-3.5 text-yellow-300" />
+                    <span>{settings.email}</span>
+                  </a>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="hidden md:inline text-yellow-200 font-bold">distribution agroalimentaire en gros</span>
+                <button
+                  onClick={() => navigateTo(adminSession ? 'admin-dashboard' : 'admin-login')}
+                  style={{ backgroundColor: accentColor }}
+                  className="text-slate-900 hover:brightness-95 px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm"
+                >
+                  <Icon name="Lock" className="w-3 h-3 text-slate-900" />
+                  <span>{adminSession ? 'لوحة الإدارة' : 'دخول الإدارة'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Header */}
+          <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-20 gap-4">
+                <button
+                  onClick={() => navigateTo('home')}
+                  className="flex items-center gap-3 text-right focus:outline-none group shrink-0"
+                >
+                  {settings.logo_url ? (
+                    <img src={settings.logo_url} alt={settings.website_name} className="h-14 w-auto max-w-[170px] object-contain rounded-xl p-1" />
+                  ) : (
+                    <SelsabilLogoSVG className="h-14 w-auto" />
+                  )}
+                </button>
+
+                <nav className="hidden lg:flex items-center gap-1">
+                  {navItems.map(item => {
+                    const active = currentRoute === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          if (item.id === 'products') {
+                            setPresetBrandFilter('all');
+                            setPresetCategoryFilter('all');
+                          }
+                          navigateTo(item.id);
+                        }}
+                        style={active ? { backgroundColor: primaryColor, color: '#ffffff' } : {}}
+                        className={`px-4 py-2.5 rounded-xl font-bold text-sm transition ${
+                          active ? 'shadow-sm' : 'text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/70'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <form onSubmit={handleHeaderSearch} className="hidden md:flex items-center flex-1 max-w-xs relative">
+                  <input
+                    type="text"
+                    value={globalSearchQuery}
+                    onChange={(e) => setGlobalSearchQuery(e.target.value)}
+                    placeholder="ابحث عن منتج..."
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-sm focus:bg-white focus:outline-none focus:border-emerald-500 transition"
+                  />
+                  <Icon name="Search" className="w-4 h-4 text-emerald-600 absolute right-3.5" />
+                </form>
+
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-emerald-50"
+                  aria-label="القائمة"
+                >
+                  <Icon name={mobileMenuOpen ? 'X' : 'Menu'} className="w-6 h-6" />
+                </button>
+              </div>
+
+              {mobileMenuOpen && (
+                <div className="lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-3">
+                  <form onSubmit={(e) => { handleHeaderSearch(e); setMobileMenuOpen(false); }} className="relative">
+                    <input
+                      type="text"
+                      value={globalSearchQuery}
+                      onChange={(e) => setGlobalSearchQuery(e.target.value)}
+                      placeholder="ابحث عن منتج بالاسم..."
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-sm"
+                    />
+                    <Icon name="Search" className="w-4 h-4 text-emerald-600 absolute right-3.5 top-3" />
+                  </form>
+                  <div className="grid grid-cols-1 gap-1">
+                    {navItems.map(item => (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          navigateTo(item.id);
+                          setMobileMenuOpen(false);
+                        }}
+                        style={currentRoute === item.id ? { backgroundColor: primaryColor, color: '#fff' } : {}}
+                        className={`w-full text-right px-4 py-3 rounded-xl font-bold text-sm ${
+                          currentRoute === item.id ? '' : 'text-slate-700 hover:bg-emerald-50'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1">
+            {isLoadingData ? (
+              <div className="flex flex-col items-center justify-center py-32">
+                <div className="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin mb-4"></div>
+                <p className="text-slate-600 font-bold">جاري تحميل كتالوج Selsabil Delivery من Supabase...</p>
+              </div>
+            ) : (
+              <>
+                {currentRoute === 'home' && (
+                  <PublicHomePage
+                    settings={settings}
+                    visibleProducts={visibleProducts}
+                    visibleBrands={visibleBrands}
+                    visibleCategories={visibleCategories}
+                    brandsMap={brandsMap}
+                    categoriesMap={categoriesMap}
+                    navigateTo={navigateTo}
+                  />
+                )}
+                {currentRoute === 'products' && (
+                  <PublicProductsPage
+                    settings={settings}
+                    visibleProducts={visibleProducts}
+                    visibleBrands={visibleBrands}
+                    visibleCategories={visibleCategories}
+                    brandsMap={brandsMap}
+                    categoriesMap={categoriesMap}
+                    presetBrandFilter={presetBrandFilter}
+                    setPresetBrandFilter={setPresetBrandFilter}
+                    presetCategoryFilter={presetCategoryFilter}
+                    setPresetCategoryFilter={setPresetCategoryFilter}
+                    globalSearchQuery={globalSearchQuery}
+                    setGlobalSearchQuery={setGlobalSearchQuery}
+                    navigateTo={navigateTo}
+                  />
+                )}
+                {currentRoute === 'brands' && (
+                  <PublicBrandsPage
+                    settings={settings}
+                    visibleBrands={visibleBrands}
+                    visibleProducts={visibleProducts}
+                    navigateTo={navigateTo}
+                  />
+                )}
+                {currentRoute === 'categories' && (
+                  <PublicCategoriesPage
+                    settings={settings}
+                    visibleCategories={visibleCategories}
+                    visibleProducts={visibleProducts}
+                    navigateTo={navigateTo}
+                  />
+                )}
+                {currentRoute === 'product-detail' && (
+                  <PublicProductDetailPage
+                    settings={settings}
+                    product={visibleProducts.find(p => p.id === selectedProductId)}
+                    brandsMap={brandsMap}
+                    categoriesMap={categoriesMap}
+                    relatedProducts={visibleProducts.filter(p => p.id !== selectedProductId).slice(0, 4)}
+                    navigateTo={navigateTo}
+                  />
+                )}
+                {currentRoute === 'contact' && (
+                  <PublicContactPage settings={settings} />
+                )}
+              </>
+            )}
+          </main>
+
+          {/* Footer */}
+          <footer className="bg-slate-900 text-slate-300 mt-16 border-t-4" style={{ borderTopColor: accentColor }}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                  <div className="bg-white inline-block p-2.5 rounded-2xl mb-4 shadow-sm">
+                    {settings.logo_url ? (
+                      <img src={settings.logo_url} alt={settings.website_name} className="h-12 w-auto object-contain" />
+                    ) : (
+                      <SelsabilLogoSVG className="h-12 w-auto" />
+                    )}
+                  </div>
+                  <p className="text-sm text-slate-400 leading-relaxed">
+                    {settings.footer_text}
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-white font-extrabold text-base mb-4 flex items-center gap-2">
+                    <span style={{ backgroundColor: accentColor }} className="w-2.5 h-2.5 rounded-full inline-block"></span>
+                    <span>روابط سريعة</span>
+                  </h4>
+                  <ul className="space-y-2.5 text-sm">
+                    {navItems.map(item => (
+                      <li key={item.id}>
+                        <button onClick={() => navigateTo(item.id)} className="hover:text-yellow-300 transition font-semibold">
+                          {item.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-white font-extrabold text-base mb-4 flex items-center gap-2">
+                    <span style={{ backgroundColor: primaryColor }} className="w-2.5 h-2.5 rounded-full inline-block"></span>
+                    <span>تواصل معنا للطلبات</span>
+                  </h4>
+                  <div className="space-y-3 text-sm">
+                    {settings.phone && (
+                      <div className="flex items-center gap-2.5">
+                        <Icon name="Phone" className="w-4 h-4 text-yellow-400" />
+                        <span dir="ltr">{settings.phone}</span>
+                      </div>
+                    )}
+                    {settings.whatsapp && (
+                      <a
+                        href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ backgroundColor: primaryColor }}
+                        className="inline-flex items-center gap-2 hover:brightness-110 text-white px-4 py-2.5 rounded-xl font-bold transition shadow-sm"
+                      >
+                        <Icon name="MessageCircle" className="w-4 h-4 text-yellow-300" />
+                        <span>طلب عبر واتساب</span>
+                      </a>
+                    )}
+                    {settings.email && (
+                      <div className="flex items-center gap-2.5">
+                        <Icon name="Mail" className="w-4 h-4 text-yellow-400" />
+                        <span>{settings.email}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+                <p>© {new Date().getFullYear()} {settings.website_name}. جميع الحقوق محفوظة.</p>
+                <button onClick={() => navigateTo('admin-login')} className="hover:text-yellow-300 transition font-semibold">
+                  لوحة التحكم الإدارية
+                </button>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    function ProductCard({ product, brand, category, primaryColor, accentColor, onClick }) {
+      return (
+        <div
+          onClick={onClick}
+          className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-400 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
+        >
+          <div className="relative aspect-[4/3] bg-slate-50 overflow-hidden">
+            <img
+              src={product.image_url || getPlaceholderSVG(product.name)}
+              alt={product.name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              onError={(e) => { e.target.src = getPlaceholderSVG(product.name); }}
+            />
+            <div className="absolute top-3 right-3">
+              {product.is_available ? (
+                <span style={{ backgroundColor: primaryColor }} className="inline-flex items-center gap-1.5 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">
+                  <span style={{ backgroundColor: accentColor }} className="w-2 h-2 rounded-full"></span>
+                  متوفر
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 bg-rose-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">
+                  غير متوفر
+                </span>
+              )}
+            </div>
+            {brand && (
+              <span className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 border border-slate-200 text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm">
+                {brand.name}
+              </span>
+            )}
+          </div>
+
+          <div className="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              {category && (
+                <span className="text-xs font-bold text-emerald-700 block mb-1">{category.name}</span>
+              )}
+              <h3 className="font-extrabold text-slate-900 text-base line-clamp-2 group-hover:text-emerald-700 transition mb-3">
+                {product.name}
+              </h3>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 rounded-lg">
+                <Icon name="Package" className="w-3.5 h-3.5 text-amber-600" />
+                <span>{product.carton_quantity} قطعة / كرتون</span>
+              </div>
+
+              {product.is_price_visible ? (
+                <div style={{ color: primaryColor }} className="font-black text-base">
+                  {Number(product.price || 0).toLocaleString('ar-DZ')} <span className="text-xs font-bold">د.ج</span>
+                </div>
+              ) : (
+                <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                  تواصل للسعر
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PublicHomePage({ settings, visibleProducts, visibleBrands, visibleCategories, brandsMap, categoriesMap, navigateTo }) {
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+
+      return (
+        <div>
+          <section
+            style={{ background: `linear-gradient(125deg, ${primaryColor} 0%, #0b4f24 65%, #0f172a 100%)` }}
+            className="text-white py-16 sm:py-24 px-4 relative overflow-hidden"
+          >
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+              <div className="lg:col-span-7 space-y-6">
+                <span
+                  style={{ backgroundColor: accentColor }}
+                  className="inline-block text-slate-900 px-4 py-1.5 rounded-full text-xs sm:text-sm font-black shadow-sm"
+                >
+                  Selsabil Delivery • توزيع غذائي بالجملة
+                </span>
+                <h1 className="text-3xl sm:text-5xl font-black leading-tight">
+                  تزويد سريع وموثوق لجميع منتجات الجملة والأسواق
+                </h1>
+                <p className="text-emerald-50/90 text-base sm:text-lg max-w-2xl leading-relaxed font-medium">
+                  نوفر للمحلات التجارية وتجار الجملة أفضل المنتجات الغذائية، المشروبات، الزيوت، ومواد التنظيف بأسعار تنافسية وتوفر مستمر.
+                </p>
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <button
+                    onClick={() => navigateTo('products')}
+                    style={{ backgroundColor: accentColor }}
+                    className="text-slate-900 hover:brightness-95 px-7 py-3.5 rounded-xl font-black text-sm sm:text-base shadow-lg transition flex items-center gap-2"
+                  >
+                    <Icon name="ShoppingBag" className="w-5 h-5 text-slate-900" />
+                    <span>تصفح المنتجات ({visibleProducts.length})</span>
+                  </button>
+                  <button
+                    onClick={() => navigateTo('contact')}
+                    className="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-7 py-3.5 rounded-xl font-bold text-sm sm:text-base transition"
+                  >
+                    تواصل مع فريق التوزيع
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+                <div className="bg-white/10 backdrop-blur-md border border-white/15 p-6 rounded-2xl">
+                  <Icon name="Package" className="w-8 h-8 text-yellow-300 mb-3" />
+                  <div className="text-3xl font-black">{visibleProducts.length}</div>
+                  <div className="text-sm text-emerald-100 mt-1">منتج في الكتالوج</div>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md border border-white/15 p-6 rounded-2xl">
+                  <Icon name="Tags" className="w-8 h-8 text-yellow-300 mb-3" />
+                  <div className="text-3xl font-black">{visibleBrands.length}</div>
+                  <div className="text-sm text-emerald-100 mt-1">علامة تجارية</div>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md border border-white/15 p-6 rounded-2xl">
+                  <Icon name="Layers" className="w-8 h-8 text-yellow-300 mb-3" />
+                  <div className="text-3xl font-black">{visibleCategories.length}</div>
+                  <div className="text-sm text-emerald-100 mt-1">قسم متنوع</div>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md border border-white/15 p-6 rounded-2xl">
+                  <Icon name="CheckCircle" className="w-8 h-8 text-yellow-300 mb-3" />
+                  <div className="text-3xl font-black">{visibleProducts.filter(p => p.is_available).length}</div>
+                  <div className="text-sm text-emerald-100 mt-1">متوفر للتسليم</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl font-extrabold text-slate-900">الأقسام التجارية</h2>
+                <p className="text-sm text-slate-500 mt-1">اختر القسم لاستعراض المنتجات التابعة له</p>
+              </div>
+              <button
+                onClick={() => navigateTo('categories')}
+                style={{ color: primaryColor }}
+                className="font-extrabold text-sm flex items-center gap-1 hover:underline"
+              >
+                <span>عرض كل الأقسام</span>
+                <Icon name="ChevronLeft" className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              {visibleCategories.slice(0, 6).map(cat => {
+                const count = visibleProducts.filter(p => p.category_id === cat.id).length;
+                return (
+                  <div
+                    key={cat.id}
+                    onClick={() => navigateTo('products', { categoryId: cat.id, brandId: 'all' })}
+                    className="group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 text-center hover:shadow-lg transition cursor-pointer"
+                  >
+                    <div className="w-20 h-20 mx-auto rounded-2xl overflow-hidden bg-emerald-50 mb-3 border border-emerald-100">
+                      <img
+                        src={cat.image_url || getPlaceholderSVG(cat.name)}
+                        alt={cat.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                      />
+                    </div>
+                    <h3 className="font-extrabold text-slate-900 text-sm mb-1">{cat.name}</h3>
+                    <span style={{ backgroundColor: accentColor }} className="inline-block text-slate-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                      {count} منتج
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="bg-emerald-50/40 py-14 border-y border-emerald-100/80">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-slate-900">أحدث المنتجات</h2>
+                  <p className="text-sm text-slate-500 mt-1">منتجات مختارة جاهزة للتوزيع بالجملة</p>
+                </div>
+                <button
+                  onClick={() => navigateTo('products')}
+                  style={{ backgroundColor: primaryColor }}
+                  className="text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm hover:brightness-110 transition"
+                >
+                  عرض الكتالوج الكامل
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {visibleProducts.slice(0, 8).map(product => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    brand={brandsMap[product.brand_id]}
+                    category={categoriesMap[product.category_id]}
+                    primaryColor={primaryColor}
+                    accentColor={accentColor}
+                    onClick={() => navigateTo('product-detail', { productId: product.id })}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl font-extrabold text-slate-900">العلامات التجارية</h2>
+                <p className="text-sm text-slate-500 mt-1">شركاء التوزيع والعلامات التجارية المعتمدة</p>
+              </div>
+              <button
+                onClick={() => navigateTo('brands')}
+                style={{ color: primaryColor }}
+                className="font-extrabold text-sm flex items-center gap-1 hover:underline"
+              >
+                <span>جميع العلامات التجارية</span>
+                <Icon name="ChevronLeft" className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+              {visibleBrands.slice(0, 4).map(brand => {
+                const count = visibleProducts.filter(p => p.brand_id === brand.id).length;
+                return (
+                  <div
+                    key={brand.id}
+                    onClick={() => navigateTo('products', { brandId: brand.id, categoryId: 'all' })}
+                    className="bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-6 flex flex-col items-center text-center hover:shadow-lg transition cursor-pointer"
+                  >
+                    <img
+                      src={brand.image_url || getPlaceholderSVG(brand.name)}
+                      alt={brand.name}
+                      className="w-24 h-24 object-contain rounded-xl mb-4 bg-slate-50 p-2"
+                    />
+                    <h3 className="font-extrabold text-slate-900 text-base">{brand.name}</h3>
+                    <span
+                      style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+                      className="mt-2 inline-block text-xs font-extrabold px-3 py-1 rounded-full"
+                    >
+                      {count} منتج
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    function PublicProductsPage({
+      settings, visibleProducts, visibleBrands, visibleCategories,
+      brandsMap, categoriesMap, presetBrandFilter, setPresetBrandFilter,
+      presetCategoryFilter, setPresetCategoryFilter, globalSearchQuery,
+      setGlobalSearchQuery, navigateTo
+    }) {
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+      const [availabilityFilter, setAvailabilityFilter] = useState('all');
+      const [sortBy, setSortBy] = useState('newest');
+      const [currentPage, setCurrentPage] = useState(1);
+      const itemsPerPage = 12;
+
+      useEffect(() => {
+        setCurrentPage(1);
+      }, [globalSearchQuery, presetBrandFilter, presetCategoryFilter, availabilityFilter, sortBy]);
+
+      const filteredProducts = useMemo(() => {
+        let list = [...visibleProducts];
+        if (globalSearchQuery.trim()) {
+          const q = globalSearchQuery.trim().toLowerCase();
+          list = list.filter(p => p.name.toLowerCase().includes(q));
+        }
+        if (presetBrandFilter !== 'all') {
+          list = list.filter(p => p.brand_id === presetBrandFilter);
+        }
+        if (presetCategoryFilter !== 'all') {
+          list = list.filter(p => p.category_id === presetCategoryFilter);
+        }
+        if (availabilityFilter === 'available') {
+          list = list.filter(p => p.is_available === true);
+        } else if (availabilityFilter === 'unavailable') {
+          list = list.filter(p => p.is_available === false);
+        }
+
+        if (sortBy === 'name_asc') {
+          list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+        } else if (sortBy === 'price_asc') {
+          list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+        } else if (sortBy === 'price_desc') {
+          list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+        }
+        return list;
+      }, [visibleProducts, globalSearchQuery, presetBrandFilter, presetCategoryFilter, availabilityFilter, sortBy]);
+
+      const totalPages = Math.max(1, Math.ceil(filteredProducts.length / itemsPerPage));
+      const paginatedProducts = filteredProducts.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+      const resetFilters = () => {
+        setGlobalSearchQuery('');
+        setPresetBrandFilter('all');
+        setPresetCategoryFilter('all');
+        setAvailabilityFilter('all');
+        setSortBy('newest');
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="mb-8">
+            <h1 className="text-3xl font-black text-slate-900">كتالوج المنتجات</h1>
+            <p className="text-slate-500 text-sm mt-1">تصفية وبحث سريع في منتجات الجملة</p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-8 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={globalSearchQuery}
+                  onChange={(e) => setGlobalSearchQuery(e.target.value)}
+                  placeholder="بحث باسم المنتج..."
+                  className="w-full border border-slate-200 rounded-xl py-2.5 pr-9 pl-3 text-sm focus:outline-none focus:border-emerald-500"
+                />
+                <Icon name="Search" className="w-4 h-4 text-emerald-600 absolute right-3 top-3" />
+              </div>
+
+              <select
+                value={presetCategoryFilter}
+                onChange={(e) => setPresetCategoryFilter(e.target.value)}
+                className="border border-slate-200 rounded-xl py-2.5 px-3 text-sm bg-white font-bold text-slate-700"
+              >
+                <option value="all">جميع الأقسام</option>
+                {visibleCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+
+              <select
+                value={presetBrandFilter}
+                onChange={(e) => setPresetBrandFilter(e.target.value)}
+                className="border border-slate-200 rounded-xl py-2.5 px-3 text-sm bg-white font-bold text-slate-700"
+              >
+                <option value="all">جميع العلامات التجارية</option>
+                {visibleBrands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+
+              <select
+                value={availabilityFilter}
+                onChange={(e) => setAvailabilityFilter(e.target.value)}
+                className="border border-slate-200 rounded-xl py-2.5 px-3 text-sm bg-white font-bold text-slate-700"
+              >
+                <option value="all">كل حالات التوفر</option>
+                <option value="available">متوفر فقط</option>
+                <option value="unavailable">غير متوفر</option>
+              </select>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="border border-slate-200 rounded-xl py-2.5 px-3 text-sm bg-white font-bold text-slate-700"
+              >
+                <option value="newest">الترتيب: الأحدث</option>
+                <option value="name_asc">الاسم: أ - ي</option>
+                <option value="price_asc">السعر: من الأقل للأعلى</option>
+                <option value="price_desc">السعر: من الأعلى للأقل</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+              <span>عرض <strong>{paginatedProducts.length}</strong> من أصل <strong>{filteredProducts.length}</strong> منتج</span>
+              {(globalSearchQuery || presetBrandFilter !== 'all' || presetCategoryFilter !== 'all' || availabilityFilter !== 'all') && (
+                <button onClick={resetFilters} className="text-rose-600 font-bold hover:underline">
+                  إعادة تعيين الفلاتر
+                </button>
+              )}
+            </div>
+          </div>
+
+          {paginatedProducts.length === 0 ? (
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl py-16 text-center px-4">
+              <Icon name="Package" className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <h3 className="font-bold text-slate-800 text-lg">لا توجد منتجات مطابقة</h3>
+              <button
+                onClick={resetFilters}
+                style={{ backgroundColor: primaryColor }}
+                className="mt-4 text-white px-5 py-2.5 rounded-xl font-bold text-sm"
+              >
+                عرض جميع المنتجات
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {paginatedProducts.map(product => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  brand={brandsMap[product.brand_id]}
+                  category={categoriesMap[product.category_id]}
+                  primaryColor={primaryColor}
+                  accentColor={accentColor}
+                  onClick={() => navigateTo('product-detail', { productId: product.id })}
+                />
+              ))}
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 mt-10">
+              <button
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold disabled:opacity-40"
+              >
+                السابق
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  style={currentPage === page ? { backgroundColor: primaryColor, color: '#fff' } : {}}
+                  className={`w-10 h-10 rounded-xl text-sm font-bold ${
+                    currentPage === page ? 'shadow-sm' : 'border border-slate-200'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold disabled:opacity-40"
+              >
+                التالي
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function PublicProductDetailPage({ settings, product, brandsMap, categoriesMap, relatedProducts, navigateTo }) {
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+
+      if (!product) {
+        return (
+          <div className="max-w-4xl mx-auto py-20 px-4 text-center">
+            <h2 className="text-2xl font-bold text-slate-800 mb-3">المنتج غير متاح حالياً</h2>
+            <button onClick={() => navigateTo('products')} style={{ color: primaryColor }} className="font-bold underline">
+              العودة إلى قائمة المنتجات
+            </button>
+          </div>
+        );
+      }
+
+      const brand = brandsMap[product.brand_id];
+      const category = categoriesMap[product.category_id];
+      const whatsappMessage = encodeURIComponent(
+        `مرحباً Selsabil Delivery، أود طلب المنتج:\n- المنتج: ${product.name}\n- التعبئة: ${product.carton_quantity} قطعة/كرتون`
+      );
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <button
+            onClick={() => navigateTo('products')}
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-slate-900 mb-6"
+          >
+            <Icon name="ChevronRight" className="w-4 h-4" />
+            <span>العودة إلى المنتجات</span>
+          </button>
+
+          <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-5 bg-slate-50 p-6 flex items-center justify-center">
+              <img
+                src={product.image_url || getPlaceholderSVG(product.name)}
+                alt={product.name}
+                className="max-h-96 w-full object-contain rounded-2xl"
+                onError={(e) => { e.target.src = getPlaceholderSVG(product.name); }}
+              />
+            </div>
+
+            <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {product.is_available ? (
+                    <span style={{ backgroundColor: primaryColor }} className="text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                      متوفر
+                    </span>
+                  ) : (
+                    <span className="bg-rose-100 text-rose-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                      غير متوفر
+                    </span>
+                  )}
+                  {category && (
+                    <button
+                      onClick={() => navigateTo('products', { categoryId: category.id, brandId: 'all' })}
+                      className="bg-emerald-50 text-emerald-800 text-xs font-bold px-3.5 py-1.5 rounded-full"
+                    >
+                      القسم: {category.name}
+                    </button>
+                  )}
+                  {brand && (
+                    <button
+                      onClick={() => navigateTo('products', { brandId: brand.id, categoryId: 'all' })}
+                      style={{ backgroundColor: `${accentColor}40` }}
+                      className="text-slate-900 text-xs font-bold px-3.5 py-1.5 rounded-full"
+                    >
+                      العلامة: {brand.name}
+                    </button>
+                  )}
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
+                  {product.name}
+                </h1>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                  <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                    <span className="text-xs text-slate-600 font-bold block mb-1">التعبئة (قطع / كرتون)</span>
+                    <div className="flex items-center gap-2 text-lg font-black text-slate-900">
+                      <Icon name="Package" className="w-5 h-5 text-amber-600" />
+                      <span>{product.carton_quantity} قطعة / كرتون</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                    <span className="text-xs text-slate-600 font-bold block mb-1">سعر الجملة</span>
+                    {product.is_price_visible ? (
+                      <div style={{ color: primaryColor }} className="text-2xl font-black">
+                        {Number(product.price || 0).toLocaleString('ar-DZ')} <span className="text-sm font-bold">د.ج</span>
+                      </div>
+                    ) : (
+                      <div className="text-base font-bold text-slate-500">
+                        تواصل معنا للاستفسار عن السعر
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                {settings.whatsapp && (
+                  <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}?text=${whatsappMessage}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ backgroundColor: primaryColor }}
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 hover:brightness-110 text-white px-7 py-3.5 rounded-xl font-bold text-sm shadow-md transition"
+                  >
+                    <Icon name="MessageCircle" className="w-5 h-5 text-yellow-300" />
+                    <span>طلب عبر واتساب</span>
+                  </a>
+                )}
+                {settings.phone && (
+                  <a
+                    href={`tel:${settings.phone}`}
+                    style={{ backgroundColor: accentColor }}
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 text-slate-900 px-7 py-3.5 rounded-xl font-extrabold text-sm shadow-md hover:brightness-95 transition"
+                  >
+                    <Icon name="Phone" className="w-5 h-5 text-slate-900" />
+                    <span>اتصال مباشر</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {relatedProducts.length > 0 && (
+            <div className="mt-16">
+              <h2 className="text-xl font-extrabold text-slate-900 mb-6">منتجات أخرى</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {relatedProducts.map(rp => (
+                  <ProductCard
+                    key={rp.id}
+                    product={rp}
+                    brand={brandsMap[rp.brand_id]}
+                    category={categoriesMap[rp.category_id]}
+                    primaryColor={primaryColor}
+                    accentColor={accentColor}
+                    onClick={() => navigateTo('product-detail', { productId: rp.id })}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function PublicBrandsPage({ settings, visibleBrands, visibleProducts, navigateTo }) {
+      const accentColor = settings.accent_color || '#facc15';
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="mb-10">
+            <h1 className="text-3xl font-black text-slate-900">العلامات التجارية</h1>
+            <p className="text-slate-500 text-sm mt-1">اختر علامة تجارية لعرض منتجاتها المنشورة</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {visibleBrands.map(brand => {
+              const productCount = visibleProducts.filter(p => p.brand_id === brand.id).length;
+              return (
+                <div
+                  key={brand.id}
+                  onClick={() => navigateTo('products', { brandId: brand.id, categoryId: 'all' })}
+                  className="group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer flex flex-col items-center"
+                >
+                  <div className="w-28 h-28 rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center justify-center mb-4">
+                    <img
+                      src={brand.image_url || getPlaceholderSVG(brand.name)}
+                      alt={brand.name}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+                  <h3 className="font-extrabold text-lg text-slate-900 mb-2">{brand.name}</h3>
+                  <span style={{ backgroundColor: accentColor }} className="px-4 py-1.5 rounded-full text-xs font-black text-slate-900">
+                    {productCount} منتج
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function PublicCategoriesPage({ settings, visibleCategories, visibleProducts, navigateTo }) {
+      const primaryColor = settings.primary_color || '#159947';
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="mb-10">
+            <h1 className="text-3xl font-black text-slate-900">أقسام المنتجات</h1>
+            <p className="text-slate-500 text-sm mt-1">تصفح الأقسام المتوفرة في الكتالوج</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {visibleCategories.map(cat => {
+              const productCount = visibleProducts.filter(p => p.category_id === cat.id).length;
+              return (
+                <div
+                  key={cat.id}
+                  onClick={() => navigateTo('products', { categoryId: cat.id, brandId: 'all' })}
+                  className="group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer"
+                >
+                  <div className="aspect-[16/10] bg-slate-50 overflow-hidden">
+                    <img
+                      src={cat.image_url || getPlaceholderSVG(cat.name)}
+                      alt={cat.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-5 flex items-center justify-between">
+                    <h3 className="font-extrabold text-base text-slate-900">{cat.name}</h3>
+                    <span style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }} className="px-3 py-1 rounded-full text-xs font-extrabold">
+                      {productCount} منتج
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function PublicContactPage({ settings }) {
+      const primaryColor = settings.primary_color || '#159947';
+      const [sent, setSent] = useState(false);
+      const [form, setForm] = useState({ name: '', phone: '', message: '' });
+
+      return (
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center mb-10">
+            <h1 className="text-3xl font-black text-slate-900">اتصل بنا</h1>
+            <p className="text-slate-500 text-sm mt-2">تواصل مع Selsabil Delivery لطلبات الجملة والاستفسارات</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div style={{ backgroundColor: primaryColor }} className="text-white rounded-3xl p-8 space-y-6 shadow-lg">
+              <h2 className="text-2xl font-extrabold">بيانات التواصل</h2>
+              <div className="space-y-4">
+                {settings.phone && (
+                  <div className="flex items-center gap-3 bg-white/10 p-4 rounded-2xl">
+                    <Icon name="Phone" className="w-6 h-6 text-yellow-300" />
+                    <div>
+                      <span className="text-xs text-white/75 block">الهاتف</span>
+                      <span dir="ltr" className="font-bold text-base">{settings.phone}</span>
+                    </div>
+                  </div>
+                )}
+                {settings.whatsapp && (
+                  <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-3 bg-white/15 hover:bg-white/25 p-4 rounded-2xl transition"
+                  >
+                    <Icon name="MessageCircle" className="w-6 h-6 text-yellow-300" />
+                    <div>
+                      <span className="text-xs text-white/75 block">واتساب</span>
+                      <span dir="ltr" className="font-bold text-base">{settings.whatsapp}</span>
+                    </div>
+                  </a>
+                )}
+                {settings.email && (
+                  <div className="flex items-center gap-3 bg-white/10 p-4 rounded-2xl">
+                    <Icon name="Mail" className="w-6 h-6 text-yellow-300" />
+                    <div>
+                      <span className="text-xs text-white/75 block">البريد الإلكتروني</span>
+                      <span className="font-bold text-base">{settings.email}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
+              {sent ? (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-3">
+                  <Icon name="CheckCircle" className="w-12 h-12 text-emerald-600 mx-auto" />
+                  <h3 className="font-bold text-emerald-900 text-lg">تم إرسال رسالتك بنجاح!</h3>
+                  <button onClick={() => { setSent(false); setForm({ name: '', phone: '', message: '' }); }} className="text-sm font-bold text-emerald-800 underline">
+                    إرسال رسالة أخرى
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">الاسم / اسم المحل *</label>
+                    <input required type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف *</label>
+                    <input required type="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">الرسالة *</label>
+                    <textarea required rows={4} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm" />
+                  </div>
+                  <button type="submit" style={{ backgroundColor: primaryColor }} className="w-full text-white py-3.5 rounded-xl font-bold text-sm shadow-md">
+                    إرسال الرسالة
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 5. ADMIN LOGIN & DASHBOARD (CONNECTED TO SUPABASE)
+    // =========================================================================
+    function AdminLoginPage({ admins, settings, onSuccess, onBackPublic }) {
+      const [email, setEmail] = useState('admin@catalog.com');
+      const [password, setPassword] = useState('Admin@123');
+      const [error, setError] = useState('');
+      const [submitting, setSubmitting] = useState(false);
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+
+      const handleLogin = async (e) => {
+        e.preventDefault();
+        setError('');
+        setSubmitting(true);
+        try {
+          const enteredHash = await hashPassword(password);
+          const matched = admins.find(
+            a => a.email.toLowerCase() === email.trim().toLowerCase() && a.password_hash === enteredHash
+          );
+          if (matched) {
+            onSuccess({ id: matched.id, name: matched.name, email: matched.email, role: matched.role });
+          } else {
+            setError('بيانات الدخول غير صحيحة.');
+          }
+        } catch {
+          setError('حدث خطأ أثناء التحقق.');
+        } finally {
+          setSubmitting(false);
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div style={{ backgroundColor: primaryColor }} className="p-8 text-center text-white border-b-4">
+              <div style={{ backgroundColor: accentColor }} className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-900">
+                <Icon name="ShieldCheck" className="w-9 h-9 text-slate-900" />
+              </div>
+              <h1 className="text-2xl font-black">بوابة إدارة Selsabil</h1>
+              <p className="text-emerald-100 text-xs mt-1">Supabase Connected • /admin/login</p>
+            </div>
+
+            <form onSubmit={handleLogin} className="p-8 space-y-5">
+              {error && (
+                <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-xs font-bold">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
+                <input type="email" required dir="ltr" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm text-left" />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+                <input type="password" required dir="ltr" value={password} onChange={e => setPassword(e.target.value)} className="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm text-left" />
+              </div>
+
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
+                <span className="font-bold block mb-0.5">بيانات الدخول الافتراضية:</span>
+                <span dir="ltr" className="font-mono">admin@catalog.com / Admin@123</span>
+              </div>
+
+              <button type="submit" disabled={submitting} style={{ backgroundColor: primaryColor }} className="w-full text-white py-3.5 rounded-xl font-bold text-sm shadow-md">
+                {submitting ? 'جاري التحقق...' : 'تسجيل الدخول'}
+              </button>
+
+              <button type="button" onClick={onBackPublic} className="w-full text-center text-xs font-bold text-slate-500 hover:text-slate-800 pt-2">
+                العودة إلى الموقع العام
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminLayout({
+      currentRoute, navigateTo, adminSession, onLogout, settings,
+      products, brands, categories, brandsMap, categoriesMap,
+      showToast, setConfirmDialog, supabase, refreshData
+    }) {
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+      const primaryColor = settings.primary_color || '#159947';
+      const accentColor = settings.accent_color || '#facc15';
+
+      const menuItems = [
+        { id: 'admin-dashboard', label: 'لوحة التحكم', icon: 'LayoutDashboard' },
+        { id: 'admin-products', label: 'إدارة المنتجات', icon: 'Package' },
+        { id: 'admin-brands', label: 'إدارة العلامات التجارية', icon: 'Tags' },
+        { id: 'admin-categories', label: 'إدارة الأقسام', icon: 'Layers' },
+        { id: 'admin-settings', label: 'الإعدادات', icon: 'Settings' },
+      ];
+
+      return (
+        <div className="min-h-screen bg-slate-100 flex">
+          {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-slate-900/50 z-40 lg:hidden" />}
+
+          <aside className={`fixed lg:static inset-y-0 right-0 z-50 w-72 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+            <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+              <div className="bg-white px-2.5 py-1.5 rounded-xl">
+                <SelsabilLogoSVG className="h-9 w-auto" />
+              </div>
+              <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 p-4 space-y-1.5">
+              {menuItems.map(item => {
+                const active = currentRoute === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => { navigateTo(item.id); setSidebarOpen(false); }}
+                    style={active ? { backgroundColor: primaryColor } : {}}
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-bold text-sm transition ${
+                      active ? 'text-white shadow-lg' : 'text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Icon name={item.icon} className="w-5 h-5" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="p-4 border-t border-slate-800 space-y-2">
+              <button onClick={() => navigateTo('home')} style={{ color: accentColor }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm hover:bg-slate-800 transition">
+                <Icon name="ExternalLink" className="w-5 h-5" />
+                <span>الموقع العام</span>
+              </button>
+              <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-rose-400 hover:bg-rose-950/50 transition">
+                <Icon name="LogOut" className="w-5 h-5" />
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
+          </aside>
+
+          <div className="flex-1 flex flex-col min-w-0">
+            <header className="bg-white border-b border-slate-200 px-4 sm:px-8 h-16 flex items-center justify-between sticky top-0 z-30">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                  <Icon name="Menu" className="w-6 h-6" />
+                </button>
+                <h1 className="font-extrabold text-slate-900 text-base sm:text-lg">
+                  {menuItems.find(m => m.id === currentRoute)?.label}
+                </h1>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="text-left hidden sm:block">
+                  <span className="text-xs font-extrabold text-slate-900 block">{adminSession.name}</span>
+                  <span className="text-[11px] text-slate-500">{adminSession.email}</span>
+                </div>
+                <div style={{ backgroundColor: primaryColor }} className="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold text-sm">
+                  {adminSession.name?.charAt(0) || 'S'}
+                </div>
+              </div>
+            </header>
+
+            <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+              {currentRoute === 'admin-dashboard' && (
+                <AdminDashboardOverview products={products} brands={brands} categories={categories} brandsMap={brandsMap} categoriesMap={categoriesMap} navigateTo={navigateTo} primaryColor={primaryColor} />
+              )}
+              {currentRoute === 'admin-products' && (
+                <AdminProductsManager products={products} brands={brands} categories={categories} brandsMap={brandsMap} categoriesMap={categoriesMap} showToast={showToast} setConfirmDialog={setConfirmDialog} primaryColor={primaryColor} supabase={supabase} refreshData={refreshData} />
+              )}
+              {currentRoute === 'admin-brands' && (
+                <AdminTaxonomyManager title="إدارة العلامات التجارية" singularLabel="العلامة التجارية" templateFilename="selsabil_brands_template.xlsx" nameColHeader="Brand Name" imageColHeader="Brand Image URL" tableName="brands" foreignKeyField="brand_id" items={brands} products={products} showToast={showToast} setConfirmDialog={setConfirmDialog} primaryColor={primaryColor} supabase={supabase} refreshData={refreshData} />
+              )}
+              {currentRoute === 'admin-categories' && (
+                <AdminTaxonomyManager title="إدارة الأقسام" singularLabel="القسم" templateFilename="selsabil_categories_template.xlsx" nameColHeader="Category Name" imageColHeader="Category Image URL" tableName="categories" foreignKeyField="category_id" items={categories} products={products} showToast={showToast} setConfirmDialog={setConfirmDialog} primaryColor={primaryColor} supabase={supabase} refreshData={refreshData} />
+              )}
+              {currentRoute === 'admin-settings' && (
+                <AdminSettingsManager settings={settings} showToast={showToast} primaryColor={primaryColor} supabase={supabase} refreshData={refreshData} />
+              )}
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminDashboardOverview({ products, brands, categories, brandsMap, categoriesMap, navigateTo, primaryColor }) {
+      const stats = [
+        { label: 'إجمالي المنتجات', value: products.length, icon: 'Package', color: 'bg-emerald-50 text-emerald-700' },
+        { label: 'المنتجات المتوفرة', value: products.filter(p => p.is_available).length, icon: 'CheckCircle', color: 'bg-green-50 text-green-700' },
+        { label: 'المنتجات غير المتوفرة', value: products.filter(p => !p.is_available).length, icon: 'XCircle', color: 'bg-rose-50 text-rose-700' },
+        { label: 'عدد العلامات التجارية', value: brands.length, icon: 'Tags', color: 'bg-amber-50 text-amber-700' },
+        { label: 'عدد الأقسام', value: categories.length, icon: 'Layers', color: 'bg-teal-50 text-teal-700' },
+        { label: 'المنتجات المخفية', value: products.filter(p => p.is_published === false).length, icon: 'EyeOff', color: 'bg-slate-200 text-slate-700' },
+      ];
+
+      return (
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {stats.map((s, idx) => (
+              <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold text-slate-500 block mb-1">{s.label}</span>
+                  <span className="text-3xl font-black text-slate-900">{s.value}</span>
+                </div>
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${s.color}`}>
+                  <Icon name={s.icon} className="w-7 h-7" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <h2 className="font-extrabold text-slate-900 text-base mb-4">إجراءات سريعة</h2>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={() => navigateTo('admin-products')} style={{ backgroundColor: primaryColor }} className="text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                <Icon name="Plus" className="w-4 h-4" />
+                <span>إدارة المنتجات</span>
+              </button>
+              <button onClick={() => navigateTo('admin-brands')} className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-2.5 rounded-xl font-bold text-sm">
+                العلامات التجارية
+              </button>
+              <button onClick={() => navigateTo('admin-categories')} className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-2.5 rounded-xl font-bold text-sm">
+                الأقسام
+              </button>
+              <button onClick={() => navigateTo('admin-settings')} className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-2.5 rounded-xl font-bold text-sm">
+                إعدادات الموقع
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+              <h2 className="font-extrabold text-slate-900 text-base">أحدث المنتجات</h2>
+              <button onClick={() => navigateTo('admin-products')} style={{ color: primaryColor }} className="text-xs font-bold hover:underline">
+                عرض الكل
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-sm">
+                <thead className="bg-slate-50 text-slate-500 text-xs font-bold border-b">
+                  <tr>
+                    <th className="py-3.5 px-4">المنتج</th>
+                    <th className="py-3.5 px-4">التعبئة</th>
+                    <th className="py-3.5 px-4">السعر</th>
+                    <th className="py-3.5 px-4">العلامة</th>
+                    <th className="py-3.5 px-4">القسم</th>
+                    <th className="py-3.5 px-4">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {products.slice(0, 6).map(p => (
+                    <tr key={p.id}>
+                      <td className="py-3 px-4 font-bold text-slate-900">{p.name}</td>
+                      <td className="py-3 px-4">{p.carton_quantity} قطعة</td>
+                      <td className="py-3 px-4 font-bold">{Number(p.price || 0).toLocaleString('ar-DZ')} د.ج</td>
+                      <td className="py-3 px-4">{brandsMap[p.brand_id]?.name || '—'}</td>
+                      <td className="py-3 px-4">{categoriesMap[p.category_id]?.name || '—'}</td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${p.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                          {p.is_available ? 'متوفر' : 'غير متوفر'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminProductsManager({ products, brands, categories, showToast, setConfirmDialog, primaryColor, supabase, refreshData }) {
+      const [search, setSearch] = useState('');
+      const [filterBrand, setFilterBrand] = useState('all');
+      const [filterCategory, setFilterCategory] = useState('all');
+      const [showFormModal, setShowFormModal] = useState(false);
+      const [editingProduct, setEditingProduct] = useState(null);
+      const [formData, setFormData] = useState({
+        name: '', image_url: '', carton_quantity: 12, price: 0,
+        brand_id: '', category_id: '', is_available: true, is_price_visible: true, is_published: true
+      });
+      const [showImportModal, setShowImportModal] = useState(false);
+
+      const openCreate = () => {
+        setEditingProduct(null);
+        setFormData({
+          name: '', image_url: '', carton_quantity: 12, price: 0,
+          brand_id: brands[0]?.id || '', category_id: categories[0]?.id || '',
+          is_available: true, is_price_visible: true, is_published: true
+        });
+        setShowFormModal(true);
+      };
+
+      const openEdit = (p) => {
+        setEditingProduct(p);
+        setFormData({
+          name: p.name || '', image_url: p.image_url || '', carton_quantity: p.carton_quantity || 1,
+          price: p.price || 0, brand_id: p.brand_id || '', category_id: p.category_id || '',
+          is_available: p.is_available !== false, is_price_visible: p.is_price_visible !== false, is_published: p.is_published !== false
+        });
+        setShowFormModal(true);
+      };
+
+      const handleImageFile = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const compressed = await compressImageFile(file);
+        setFormData(prev => ({ ...prev, image_url: compressed }));
+      };
+
+      const handleSave = async (e) => {
+        e.preventDefault();
+        if (!supabase || !formData.name.trim()) return;
+        const payload = {
+          name: formData.name.trim(),
+          image_url: formData.image_url.trim(),
+          carton_quantity: Number(formData.carton_quantity) || 1,
+          price: Number(formData.price) || 0,
+          brand_id: formData.brand_id || null,
+          category_id: formData.category_id || null,
+          is_available: Boolean(formData.is_available),
+          is_price_visible: Boolean(formData.is_price_visible),
+          is_published: Boolean(formData.is_published)
+        };
+
+        if (editingProduct) {
+          const { error } = await supabase.from('products').update(payload).eq('id', editingProduct.id);
+          if (error) return showToast('تعذر تحديث المنتج', 'error');
+          showToast('تم تحديث المنتج بنجاح');
+        } else {
+          const { error } = await supabase.from('products').insert(payload);
+          if (error) return showToast('تعذر إضافة المنتج', 'error');
+          showToast('تمت إضافة المنتج بنجاح');
+        }
+        setShowFormModal(false);
+        refreshData();
+      };
+
+      const toggleField = async (p, field, msg) => {
+        const { error } = await supabase.from('products').update({ [field]: !p[field] }).eq('id', p.id);
+        if (error) return showToast('تعذر التحديث', 'error');
+        showToast(msg);
+        refreshData();
+      };
+
+      const handleDelete = (p) => {
+        setConfirmDialog({
+          title: 'تأكيد حذف المنتج',
+          message: `هل تريد حذف "${p.name}"؟`,
+          danger: true,
+          confirmText: 'حذف',
+          onConfirm: async () => {
+            const { error } = await supabase.from('products').delete().eq('id', p.id);
+            if (error) return showToast('تعذر الحذف', 'error');
+            showToast('تم حذف المنتج');
+            refreshData();
+          }
+        });
+      };
+
+      const filtered = products.filter(p => {
+        if (search.trim() && !p.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
+        if (filterBrand !== 'all' && p.brand_id !== filterBrand) return false;
+        if (filterCategory !== 'all' && p.category_id !== filterCategory) return false;
+        return true;
+      });
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-xl font-extrabold text-slate-900">إدارة المنتجات ({products.length})</h2>
+            <div className="flex gap-3">
+              <button onClick={() => setShowImportModal(true)} className="bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2">
+                <Icon name="FileSpreadsheet" className="w-4 h-4 text-slate-900" />
+                <span>استيراد Excel</span>
+              </button>
+              <button onClick={openCreate} style={{ backgroundColor: primaryColor }} className="text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                <Icon name="Plus" className="w-4 h-4" />
+                <span>إضافة منتج</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="بحث..." className="border border-slate-200 rounded-xl py-2 px-3 text-sm" />
+            <select value={filterBrand} onChange={e => setFilterBrand(e.target.value)} className="border border-slate-200 rounded-xl py-2 px-3 text-sm bg-white">
+              <option value="all">كل العلامات</option>
+              {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="border border-slate-200 rounded-xl py-2 px-3 text-sm bg-white">
+              <option value="all">كل الأقسام</option>
+              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
+            <table className="w-full text-right text-sm">
+              <thead className="bg-slate-50 text-slate-600 text-xs font-extrabold border-b">
+                <tr>
+                  <th className="py-3.5 px-4">المنتج</th>
+                  <th className="py-3.5 px-4">التعبئة</th>
+                  <th className="py-3.5 px-4">السعر</th>
+                  <th className="py-3.5 px-4">التوفر</th>
+                  <th className="py-3.5 px-4">النشر</th>
+                  <th className="py-3.5 px-4 text-center">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtered.map(p => (
+                  <tr key={p.id}>
+                    <td className="py-3 px-4 font-bold text-slate-900">{p.name}</td>
+                    <td className="py-3 px-4">{p.carton_quantity} قطعة</td>
+                    <td className="py-3 px-4 font-bold">
+                      {Number(p.price || 0).toLocaleString('ar-DZ')} د.ج
+                      <span className="block text-[11px] text-slate-500">{p.is_price_visible ? 'السعر ظاهر' : 'السعر مخفي'}</span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <button onClick={() => toggleField(p, 'is_available', 'تم تحديث التوفر')} className={`px-3 py-1 rounded-full text-xs font-bold ${p.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                        {p.is_available ? 'متوفر' : 'غير متوفر'}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4">
+                      <button onClick={() => toggleField(p, 'is_published', 'تم تحديث النشر')} className={`px-3 py-1 rounded-full text-xs font-bold ${p.is_published !== false ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'}`}>
+                        {p.is_published !== false ? 'منشور' : 'مخفي'}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                        <button onClick={() => openEdit(p)} className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">تعديل</button>
+                        <button onClick={() => toggleField(p, 'is_price_visible', 'تم تحديث ظهور السعر')} className="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">
+                          {p.is_price_visible ? 'إخفاء السعر' : 'إظهار السعر'}
+                        </button>
+                        <button onClick={() => handleDelete(p)} className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">حذف</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {showFormModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+              <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 my-8">
+                <div className="flex justify-between items-center border-b pb-3">
+                  <h3 className="font-extrabold text-lg">{editingProduct ? 'تعديل منتج' : 'إضافة منتج'}</h3>
+                  <button onClick={() => setShowFormModal(false)}><Icon name="X" className="w-5 h-5" /></button>
+                </div>
+                <form onSubmit={handleSave} className="space-y-4">
+                  <div className="flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border">
+                    <img src={formData.image_url || getPlaceholderSVG(formData.name || 'منتج')} alt="" className="w-20 h-20 rounded-xl object-cover bg-white" />
+                    <div className="flex-1 space-y-2">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 bg-white border px-3 py-1.5 rounded-xl text-xs font-bold">
+                        <Icon name="Upload" className="w-3.5 h-3.5" />
+                        <span>رفع صورة</span>
+                        <input type="file" accept="image/*" onChange={handleImageFile} className="hidden" />
+                      </label>
+                      <input type="text" dir="ltr" value={formData.image_url} onChange={e => setFormData({ ...formData, image_url: e.target.value })} placeholder="رابط الصورة..." className="w-full border rounded-lg px-3 py-1.5 text-xs text-left" />
+                    </div>
+                  </div>
+                  <input required type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="اسم المنتج *" className="w-full border rounded-xl px-4 py-2.5 text-sm" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold block mb-1">قطع / كرتون</label>
+                      <input required type="number" min="1" value={formData.carton_quantity} onChange={e => setFormData({ ...formData, carton_quantity: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold block mb-1">السعر (د.ج)</label>
+                      <input required type="number" min="0" step="0.01" value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" />
+                    </div>
+                    <select value={formData.brand_id} onChange={e => setFormData({ ...formData, brand_id: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white">
+                      <option value="">-- العلامة التجارية --</option>
+                      {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    </select>
+                    <select value={formData.category_id} onChange={e => setFormData({ ...formData, category_id: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white">
+                      <option value="">-- القسم --</option>
+                      {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                    <select value={formData.is_available ? 'true' : 'false'} onChange={e => setFormData({ ...formData, is_available: e.target.value === 'true' })} className="border rounded-xl px-3 py-2 text-sm bg-white">
+                      <option value="true">متوفر</option>
+                      <option value="false">غير متوفر</option>
+                    </select>
+                    <select value={formData.is_price_visible ? 'true' : 'false'} onChange={e => setFormData({ ...formData, is_price_visible: e.target.value === 'true' })} className="border rounded-xl px-3 py-2 text-sm bg-white">
+                      <option value="true">إظهار السعر</option>
+                      <option value="false">إخفاء السعر</option>
+                    </select>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-3">
+                    <button type="button" onClick={() => setShowFormModal(false)} className="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
+                    <button type="submit" style={{ backgroundColor: primaryColor }} className="px-5 py-2 rounded-xl text-white text-xs font-bold">حفظ</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {showImportModal && (
+            <ProductExcelImportModal onClose={() => setShowImportModal(false)} existingProducts={products} brands={brands} categories={categories} showToast={showToast} primaryColor={primaryColor} supabase={supabase} refreshData={refreshData} />
+          )}
+        </div>
+      );
+    }
+
+    function ProductExcelImportModal({ onClose, existingProducts, brands, categories, showToast, primaryColor, supabase, refreshData }) {
+      const [rows, setRows] = useState([]);
+      const [importing, setImporting] = useState(false);
+
+      const downloadTemplate = () => {
+        const ws = window.XLSX.utils.json_to_sheet([
+          {
+            'Product Name': 'حليب معقم 12×1 لتر',
+            'Product Image URL': '',
+            'Carton Packaging': 12,
+            'Price': 1520,
+            'Brand Name': brands[0]?.name || 'Selsabil Select',
+            'Category Name': categories[0]?.name || 'المواد الغذائية',
+            'Availability': 'متوفر',
+            'Price Visibility': 'نعم',
+            'Publication Status': 'منشور'
+          }
+        ]);
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, 'Template');
+        window.XLSX.writeFile(wb, 'selsabil_products_template.xlsx');
+      };
+
+      const handleFile = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !window.XLSX) return;
+        const wb = window.XLSX.read(await file.arrayBuffer());
+        const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        const existingNames = new Set(existingProducts.map(p => p.name.trim().toLowerCase()));
+        const parsed = json.map((r, idx) => {
+          const name = String(r['Product Name'] || r['اسم المنتج'] || '').trim();
+          const errors = [];
+          if (!name) errors.push('الاسم مطلوب');
+          else if (existingNames.has(name.toLowerCase())) errors.push('مكرر');
+          const carton_quantity = Number(r['Carton Packaging'] || r['التعبئة'] || 1);
+          const price = Number(r['Price'] || r['السعر'] || 0);
+          return {
+            rowNum: idx + 2,
+            name,
+            image_url: String(r['Product Image URL'] || '').trim(),
+            carton_quantity,
+            price,
+            brand_name: String(r['Brand Name'] || '').trim(),
+            category_name: String(r['Category Name'] || '').trim(),
+            is_available: true,
+            is_price_visible: true,
+            is_published: true,
+            errors,
+            isValid: errors.length === 0
+          };
+        });
+        setRows(parsed);
+      };
+
+      const confirmImport = async () => {
+        const valid = rows.filter(r => r.isValid);
+        if (!valid.length || !supabase) return;
+        setImporting(true);
+        const brandMap = {};
+        brands.forEach(b => { brandMap[b.name.trim().toLowerCase()] = b.id; });
+        const catMap = {};
+        categories.forEach(c => { catMap[c.name.trim().toLowerCase()] = c.id; });
+
+        const insertPayload = valid.map(r => ({
+          name: r.name,
+          image_url: r.image_url,
+          carton_quantity: r.carton_quantity,
+          price: r.price,
+          brand_id: brandMap[r.brand_name.toLowerCase()] || null,
+          category_id: catMap[r.category_name.toLowerCase()] || null,
+          is_available: r.is_available,
+          is_price_visible: r.is_price_visible,
+          is_published: r.is_published
+        }));
+
+        const { error } = await supabase.from('products').insert(insertPayload);
+        setImporting(false);
+        if (error) return showToast('حدث خطأ أثناء الاستيراد', 'error');
+        showToast(`تم استيراد ${valid.length} منتج بنجاح`);
+        refreshData();
+        onClose();
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 space-y-5">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-extrabold text-lg">استيراد المنتجات من Excel</h3>
+              <button onClick={onClose}><Icon name="X" className="w-5 h-5" /></button>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={downloadTemplate} className="border px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <Icon name="Download" className="w-4 h-4" />
+                <span>تحميل القالب</span>
+              </button>
+              <label className="cursor-pointer bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <Icon name="Upload" className="w-4 h-4" />
+                <span>اختر ملف .xlsx / .csv</span>
+                <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFile} className="hidden" />
+              </label>
+            </div>
+            {rows.length > 0 && (
+              <div className="space-y-4">
+                <div className="max-h-60 overflow-y-auto border rounded-xl">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-slate-50 font-bold border-b">
+                      <tr>
+                        <th className="p-2">الاسم</th>
+                        <th className="p-2">التعبئة</th>
+                        <th className="p-2">السعر</th>
+                        <th className="p-2">الفحص</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {rows.map((r, i) => (
+                        <tr key={i} className={r.isValid ? '' : 'bg-rose-50'}>
+                          <td className="p-2 font-bold">{r.name || '—'}</td>
+                          <td className="p-2">{r.carton_quantity}</td>
+                          <td className="p-2">{r.price}</td>
+                          <td className="p-2 font-bold">{r.isValid ? <span className="text-emerald-600">صالح</span> : <span className="text-rose-600">{r.errors.join(', ')}</span>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button onClick={onClose} className="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
+                  <button disabled={importing || !rows.filter(r => r.isValid).length} onClick={confirmImport} style={{ backgroundColor: primaryColor }} className="px-5 py-2 rounded-xl text-white text-xs font-bold disabled:opacity-40">
+                    {importing ? 'جاري الاستيراد...' : `استيراد (${rows.filter(r => r.isValid).length})`}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function AdminTaxonomyManager({
+      title, singularLabel, templateFilename, nameColHeader, imageColHeader,
+      tableName, foreignKeyField, items, products, showToast, setConfirmDialog, primaryColor, supabase, refreshData
+    }) {
+      const [showModal, setShowModal] = useState(false);
+      const [editing, setEditing] = useState(null);
+      const [form, setForm] = useState({ name: '', image_url: '', is_published: true });
+      const [deleteTarget, setDeleteTarget] = useState(null);
+      const [reassignToId, setReassignToId] = useState('');
+
+      const [showImportModal, setShowImportModal] = useState(false);
+      const [importRows, setImportRows] = useState([]);
+      const [importing, setImporting] = useState(false);
+
+      const handleImageFile = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const compressed = await compressImageFile(file, 480, 0.8);
+          setForm(prev => ({ ...prev, image_url: compressed }));
+          showToast('تم رفع ومعالجة الصورة بنجاح');
+        } catch {
+          showToast('تعذر قراءة الصورة المختارة', 'error');
+        }
+      };
+
+      const handleRowImageFile = async (idx, e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const compressed = await compressImageFile(file, 450, 0.8);
+          setImportRows(prev => prev.map((row, i) => (i === idx ? { ...row, image_url: compressed } : row)));
+          showToast('تم إرفاق صورة للصف المحدد');
+        } catch {
+          showToast('تعذر إرفاق الصورة', 'error');
+        }
+      };
+
+      const handleSave = async (e) => {
+        e.preventDefault();
+        if (!form.name.trim() || !supabase) return;
+        const payload = {
+          name: form.name.trim(),
+          image_url: form.image_url.trim() || getPlaceholderSVG(form.name.trim()),
+          is_published: Boolean(form.is_published)
+        };
+
+        if (editing) {
+          const { error } = await supabase.from(tableName).update(payload).eq('id', editing.id);
+          if (error) return showToast('تعذر التحديث', 'error');
+          showToast(`تم تحديث ${singularLabel}`);
+        } else {
+          const { error } = await supabase.from(tableName).insert(payload);
+          if (error) return showToast('تعذر الإضافة', 'error');
+          showToast(`تمت إضافة ${singularLabel}`);
+        }
+        setShowModal(false);
+        refreshData();
+      };
+
+      const downloadTemplate = () => {
+        if (!window.XLSX) {
+          showToast('مكتبة Excel غير متاحة حالياً', 'error');
+          return;
+        }
+        const ws = window.XLSX.utils.json_to_sheet([
+          {
+            [nameColHeader]: `${singularLabel} 1`,
+            [imageColHeader]: '',
+            'Publication Status': 'منشور'
+          },
+          {
+            [nameColHeader]: `${singularLabel} 2`,
+            [imageColHeader]: '',
+            'Publication Status': 'ظاهر'
+          }
+        ]);
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, 'Template');
+        window.XLSX.writeFile(wb, templateFilename);
+        showToast('تم تحميل قالب Excel بنجاح');
+      };
+
+      const handleExcelFile = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !window.XLSX) return;
+        try {
+          const wb = window.XLSX.read(await file.arrayBuffer());
+          const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          if (!json.length) {
+            showToast('الملف المرفوع فارغ', 'error');
+            return;
+          }
+
+          const existingNames = new Set(items.map(i => i.name.trim().toLowerCase()));
+          const seenNames = new Set();
+
+          const parsed = json.map((r, idx) => {
+            const name = String(
+              r[nameColHeader] || r['الاسم'] || r['Name'] || r['Brand Name'] || r['Category Name'] || ''
+            ).trim();
+            const image_url = String(
+              r[imageColHeader] || r['رابط الصورة'] || r['Image URL'] || ''
+            ).trim();
+            const statusRaw = String(r['Publication Status'] || r['حالة النشر'] || 'منشور').trim().toLowerCase();
+            const is_published = !['مخفي', 'hidden', 'false', '0', 'لا'].includes(statusRaw);
+
+            const errors = [];
+            if (!name) {
+              errors.push('الاسم مطلوب');
+            } else {
+              const lower = name.toLowerCase();
+              if (existingNames.has(lower)) errors.push('مكرر مسبقاً');
+              if (seenNames.has(lower)) errors.push('مكرر داخل الملف');
+              seenNames.add(lower);
+            }
+
+            return {
+              rowNum: idx + 2,
+              name,
+              image_url,
+              is_published,
+              errors,
+              isValid: errors.length === 0
+            };
+          });
+
+          setImportRows(parsed);
+        } catch {
+          showToast('حدث خطأ أثناء قراءة ملف Excel', 'error');
+        }
+      };
+
+      const confirmBulkImport = async () => {
+        const validRows = importRows.filter(r => r.isValid);
+        if (!validRows.length || !supabase) return;
+        setImporting(true);
+        try {
+          const payload = validRows.map(r => ({
+            name: r.name,
+            image_url: r.image_url || getPlaceholderSVG(r.name),
+            is_published: r.is_published
+          }));
+          const { error } = await supabase.from(tableName).insert(payload);
+          if (error) throw error;
+          showToast(`تم استيراد ${validRows.length} من ${singularLabel} بنجاح`);
+          setImportRows([]);
+          setShowImportModal(false);
+          refreshData();
+        } catch {
+          showToast('حدث خطأ أثناء حفظ البيانات المستوردة', 'error');
+        } finally {
+          setImporting(false);
+        }
+      };
+
+      const initiateDelete = (item) => {
+        const associated = products.filter(p => p[foreignKeyField] === item.id);
+        if (!associated.length) {
+          setConfirmDialog({
+            title: `حذف ${singularLabel}`,
+            message: `هل تريد حذف "${item.name}"؟`,
+            danger: true,
+            confirmText: 'حذف',
+            onConfirm: async () => {
+              const { error } = await supabase.from(tableName).delete().eq('id', item.id);
+              if (error) return showToast('تعذر الحذف', 'error');
+              showToast(`تم حذف ${singularLabel}`);
+              refreshData();
+            }
+          });
+        } else {
+          setReassignToId('');
+          setDeleteTarget({ item, associated });
+        }
+      };
+
+      const confirmReassignDelete = async () => {
+        await supabase
+          .from('products')
+          .update({ [foreignKeyField]: reassignToId || null })
+          .eq(foreignKeyField, deleteTarget.item.id);
+
+        await supabase.from(tableName).delete().eq('id', deleteTarget.item.id);
+        setDeleteTarget(null);
+        showToast('تم نقل المنتجات وحذف العنصر بأمان');
+        refreshData();
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-extrabold text-slate-900">{title} ({items.length})</h2>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={() => { setImportRows([]); setShowImportModal(true); }}
+                className="bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2 shadow-sm transition"
+              >
+                <Icon name="FileSpreadsheet" className="w-4 h-4 text-slate-900" />
+                <span>استيراد Excel</span>
+              </button>
+              <button
+                onClick={() => { setEditing(null); setForm({ name: '', image_url: '', is_published: true }); setShowModal(true); }}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-sm hover:brightness-110 transition"
+              >
+                <Icon name="Plus" className="w-4 h-4" />
+                <span>إضافة {singularLabel}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
+            <table className="w-full text-right text-sm">
+              <thead className="bg-slate-50 text-slate-600 text-xs font-extrabold border-b">
+                <tr>
+                  <th className="py-3.5 px-4">الصورة</th>
+                  <th className="py-3.5 px-4">الاسم</th>
+                  <th className="py-3.5 px-4">عدد المنتجات</th>
+                  <th className="py-3.5 px-4">الحالة</th>
+                  <th className="py-3.5 px-4 text-center">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {items.map(item => (
+                  <tr key={item.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4">
+                      <img
+                        src={item.image_url || getPlaceholderSVG(item.name)}
+                        alt={item.name}
+                        className="w-12 h-12 rounded-xl object-contain bg-slate-50 border border-slate-200 p-1"
+                        onError={(e) => { e.target.src = getPlaceholderSVG(item.name); }}
+                      />
+                    </td>
+                    <td className="py-3 px-4 font-bold text-slate-900">{item.name}</td>
+                    <td className="py-3 px-4">{products.filter(p => p[foreignKeyField] === item.id).length} منتج</td>
+                    <td className="py-3 px-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${item.is_published !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
+                        {item.is_published !== false ? 'ظاهر' : 'مخفي'}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex justify-center gap-2">
+                        <button onClick={() => { setEditing(item); setForm({ name: item.name, image_url: item.image_url || '', is_published: item.is_published !== false }); setShowModal(true); }} className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">تعديل</button>
+                        <button onClick={() => initiateDelete(item)} className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">حذف</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {showModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+                <div className="flex justify-between items-center border-b pb-3">
+                  <h3 className="font-extrabold text-lg">{editing ? `تعديل ${singularLabel}` : `إضافة ${singularLabel}`}</h3>
+                  <button onClick={() => setShowModal(false)}><Icon name="X" className="w-5 h-5" /></button>
+                </div>
+                <form onSubmit={handleSave} className="space-y-4">
+                  <div className="flex items-center gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <img
+                      src={form.image_url || getPlaceholderSVG(form.name || singularLabel)}
+                      alt={form.name || singularLabel}
+                      className="w-16 h-16 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0"
+                    />
+                    <div className="flex-1 space-y-2">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 bg-white hover:bg-emerald-50 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-800 transition">
+                        <Icon name="Upload" className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>إدراج صورة من الجهاز</span>
+                        <input type="file" accept="image/*" onChange={handleImageFile} className="hidden" />
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={form.image_url}
+                        onChange={e => setForm({ ...form, image_url: e.target.value })}
+                        placeholder="أو الصق رابط الصورة المباشر..."
+                        className="w-full border rounded-lg px-3 py-1.5 text-xs text-left bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <input required type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder={`اسم ${singularLabel} *`} className="w-full border rounded-xl px-4 py-2.5 text-sm" />
+                  <select value={form.is_published ? 'true' : 'false'} onChange={e => setForm({ ...form, is_published: e.target.value === 'true' })} className="w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+                    <option value="true">ظاهر</option>
+                    <option value="false">مخفي</option>
+                  </select>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
+                    <button type="submit" style={{ backgroundColor: primaryColor }} className="px-5 py-2 rounded-xl text-white text-xs font-bold">حفظ</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {showImportModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+              <div className="bg-white rounded-3xl max-w-3xl w-full p-6 space-y-5 shadow-2xl my-8">
+                <div className="flex justify-between items-center border-b pb-3">
+                  <div>
+                    <h3 className="font-extrabold text-lg text-slate-900">استيراد {title} عبر Excel</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">إضافة دفعة كاملة من ملف .xlsx أو .csv مع إمكانية إرفاق صورة لكل صف</p>
+                  </div>
+                  <button onClick={() => setShowImportModal(false)}><Icon name="X" className="w-5 h-5" /></button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button onClick={downloadTemplate} className="border border-slate-300 hover:bg-slate-50 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <Icon name="Download" className="w-4 h-4 text-emerald-700" />
+                    <span>تحميل قالب Excel</span>
+                  </button>
+                  <label className="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <Icon name="Upload" className="w-4 h-4" />
+                    <span>اختيار ملف .xlsx / .csv</span>
+                    <input type="file" accept=".xlsx,.xls,.csv" onChange={handleExcelFile} className="hidden" />
+                  </label>
+                </div>
+
+                {importRows.length > 0 && (
+                  <div className="space-y-4">
+                    <div className="max-h-72 overflow-y-auto border border-slate-200 rounded-2xl">
+                      <table className="w-full text-right text-xs">
+                        <thead className="bg-slate-50 font-extrabold border-b sticky top-0">
+                          <tr>
+                            <th className="p-2.5">الاسم</th>
+                            <th className="p-2.5">الصورة</th>
+                            <th className="p-2.5">الحالة</th>
+                            <th className="p-2.5">الفحص</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {importRows.map((r, i) => (
+                            <tr key={i} className={r.isValid ? '' : 'bg-rose-50'}>
+                              <td className="p-2.5 font-bold">{r.name || '—'}</td>
+                              <td className="p-2.5">
+                                <div className="flex items-center gap-2">
+                                  <img
+                                    src={r.image_url || getPlaceholderSVG(r.name || singularLabel)}
+                                    alt=""
+                                    className="w-9 h-9 rounded-lg object-contain border bg-white p-0.5 shrink-0"
+                                  />
+                                  <label className="cursor-pointer bg-slate-100 hover:bg-emerald-100 text-slate-700 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">
+                                    <span>رفع صورة</span>
+                                    <input type="file" accept="image/*" onChange={(e) => handleRowImageFile(i, e)} className="hidden" />
+                                  </label>
+                                </div>
+                              </td>
+                              <td className="p-2.5">{r.is_published ? 'ظاهر' : 'مخفي'}</td>
+                              <td className="p-2.5 font-bold">
+                                {r.isValid ? (
+                                  <span className="text-emerald-600">صالح</span>
+                                ) : (
+                                  <span className="text-rose-600">{r.errors.join('، ')}</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => setShowImportModal(false)} className="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
+                      <button
+                        disabled={importing || !importRows.filter(r => r.isValid).length}
+                        onClick={confirmBulkImport}
+                        style={{ backgroundColor: primaryColor }}
+                        className="px-5 py-2 rounded-xl text-white text-xs font-bold disabled:opacity-40"
+                      >
+                        {importing ? 'جاري الاستيراد...' : `استيراد (${importRows.filter(r => r.isValid).length}) عنصر`}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {deleteTarget && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
+                <h3 className="font-extrabold text-lg text-amber-600">حماية سلامة المنتجات المرتبطة</h3>
+                <p className="text-sm text-slate-600">
+                  يوجد <strong>{deleteTarget.associated.length}</strong> منتج مرتبط بـ <strong>"{deleteTarget.item.name}"</strong>. اختر بديلاً لنقلها إليه قبل الحذف:
+                </p>
+                <select value={reassignToId} onChange={e => setReassignToId(e.target.value)} className="w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option value="">-- بدون تصنيف --</option>
+                  {items.filter(i => i.id !== deleteTarget.item.id).map(i => <option key={i.id} value={i.id}>نقل إلى: {i.name}</option>)}
+                </select>
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
+                  <button onClick={confirmReassignDelete} className="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">تأكيد النقل والحذف</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function AdminSettingsManager({ settings, showToast, primaryColor, supabase, refreshData }) {
+      const [form, setForm] = useState({ ...settings });
+      const [saving, setSaving] = useState(false);
+
+      useEffect(() => {
+        setForm({ ...settings });
+      }, [settings]);
+
+      const handleAssetUpload = async (e, field) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const compressed = await compressImageFile(file, field === 'favicon_url' ? 128 : 420, 0.85);
+        setForm(prev => ({ ...prev, [field]: compressed }));
+      };
+
+      const handleSave = async (e) => {
+        e.preventDefault();
+        if (!supabase) return;
+        setSaving(true);
+        const { error } = await supabase.from('website_settings').upsert({ ...form, id: 'main' });
+        setSaving(false);
+        if (error) return showToast('تعذر حفظ الإعدادات', 'error');
+        showToast('تم حفظ إعدادات الموقع وتطبيقها فوراً');
+        refreshData();
+      };
+
+      return (
+        <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-4xl space-y-6">
+          <h2 className="text-xl font-extrabold text-slate-900 border-b pb-4">إعدادات الهوية والألوان والتواصل</h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="bg-slate-50 border rounded-2xl p-4 flex items-center gap-4">
+              {form.logo_url ? <img src={form.logo_url} alt="Logo" className="h-12 w-auto object-contain bg-white p-1 rounded-lg" /> : <div className="bg-white p-2 rounded-xl border"><SelsabilLogoSVG className="h-10 w-auto" /></div>}
+              <div>
+                <span className="text-xs font-bold block mb-1.5">شعار الموقع</span>
+                <label className="cursor-pointer inline-flex items-center gap-1.5 bg-white border px-3 py-1.5 rounded-xl text-xs font-bold">
+                  <Icon name="Upload" className="w-3.5 h-3.5" />
+                  <span>تغيير الشعار</span>
+                  <input type="file" accept="image/*" onChange={e => handleAssetUpload(e, 'logo_url')} className="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 border rounded-2xl p-4 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-white border flex items-center justify-center overflow-hidden">
+                {form.favicon_url ? <img src={form.favicon_url} alt="Favicon" className="w-8 h-8 object-contain" /> : <Icon name="Image" className="w-6 h-6 text-slate-400" />}
+              </div>
+              <div>
+                <span className="text-xs font-bold block mb-1.5">أيقونة المتصفح (Favicon)</span>
+                <label className="cursor-pointer inline-flex items-center gap-1.5 bg-white border px-3 py-1.5 rounded-xl text-xs font-bold">
+                  <Icon name="Upload" className="w-3.5 h-3.5" />
+                  <span>رفع أيقونة</span>
+                  <input type="file" accept="image/*" onChange={e => handleAssetUpload(e, 'favicon_url')} className="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold block mb-1">اسم الموقع</label>
+              <input required type="text" value={form.website_name} onChange={e => setForm({ ...form, website_name: e.target.value })} className="w-full border rounded-xl px-4 py-2.5 text-sm" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-bold block mb-1">اللون الأساسي</label>
+                <input type="color" value={form.primary_color || '#159947'} onChange={e => setForm({ ...form, primary_color: e.target.value })} className="h-10 w-full rounded-lg border cursor-pointer" />
+              </div>
+              <div>
+                <label className="text-xs font-bold block mb-1">اللون الثانوي (الشعار)</label>
+                <input type="color" value={form.accent_color || '#facc15'} onChange={e => setForm({ ...form, accent_color: e.target.value })} className="h-10 w-full rounded-lg border cursor-pointer" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold block mb-1">رقم الهاتف</label>
+              <input type="text" dir="ltr" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="w-full border rounded-xl px-4 py-2.5 text-sm text-left" />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold block mb-1">رقم الواتساب</label>
+              <input type="text" dir="ltr" value={form.whatsapp} onChange={e => setForm({ ...form, whatsapp: e.target.value })} className="w-full border rounded-xl px-4 py-2.5 text-sm text-left" />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="text-xs font-bold block mb-1">البريد الإلكتروني</label>
+              <input type="email" dir="ltr" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full border rounded-xl px-4 py-2.5 text-sm text-left" />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="text-xs font-bold block mb-1">نص التذييل (Footer)</label>
+              <textarea rows={3} value={form.footer_text} onChange={e => setForm({ ...form, footer_text: e.target.value })} className="w-full border rounded-xl px-4 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button type="submit" disabled={saving} style={{ backgroundColor: primaryColor }} className="text-white px-7 py-3 rounded-xl font-bold text-sm shadow-md">
+              {saving ? 'جاري الحفظ...' : 'حفظ الإعدادات'}
+            </button>
+          </div>
+        </form>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
